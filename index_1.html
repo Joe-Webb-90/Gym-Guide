@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gym Plan">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Gym Plan Guide</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#16202c;--mut:#5d6b7a;--line:#d9e0e8;--grid:#e8edf2;--blue:#1a5fb4;--onblue:#fff;--rest:#b36b00;--restbg:#fff3dc;--ok:#1f7a4d;--bad:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1620;--card:#18222f;--ink:#eaf0f6;--mut:#9aa9b9;--line:#2a3747;--grid:#223040;--blue:#5b9bf0;--onblue:#0b1522;--rest:#f0b44d;--restbg:#2b2312;--ok:#5fcf99;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent}
+.app{max-width:560px;margin:0 auto;padding:14px 14px 28px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+h1{font:700 26px/1 "Barlow Condensed",Impact,sans-serif;margin:4px 0 12px;letter-spacing:.2px}
+.sync{font-size:13px;color:var(--mut);background:none;border:0;padding:4px 0;cursor:pointer;white-space:nowrap;font-family:inherit}
+.sync b{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mut);margin-right:5px;vertical-align:1px}
+.sync.ok b{background:var(--ok)}.sync.bad b{background:var(--bad)}.sync.busy b{background:var(--rest)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;min-width:0;white-space:nowrap;padding:11px 2px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:700 16px "Barlow Condensed",sans-serif;cursor:pointer}
+.tabs button.on{background:var(--blue);color:var(--onblue);border-color:var(--blue)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--mut);font-size:14px;margin:6px 2px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--blue);transition:width .25s}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px 16px;margin-top:10px}
+.card.rest{background:var(--restbg);border-color:var(--rest)}
+.grp{color:var(--mut);font-size:14px}
+h2{font:700 32px/1.05 "Barlow Condensed",Impact,sans-serif;margin:4px 0 6px}
+h3{font:700 21px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.target{font-size:18px;font-weight:600}
+.start{color:var(--blue);font-size:15px;margin-top:4px}
+.last{color:var(--mut);font-size:14px;margin-top:4px}
+.how{display:inline-block;margin-top:10px;padding:7px 12px;border:1.5px solid var(--blue);border-radius:999px;color:var(--blue);text-decoration:none;font-weight:600;font-size:14px}
+.setpill{display:inline-block;background:var(--blue);color:var(--onblue);border-radius:999px;padding:3px 12px;font-weight:600;font-size:14px;margin-bottom:6px}
+.clock{font:700 84px/1 "Barlow Condensed",Impact,sans-serif;text-align:center;margin:14px 0 4px;font-variant-numeric:tabular-nums}
+.clock.low{color:var(--rest)}
+.lbl{text-align:center;color:var(--mut);font-size:15px}
+.big{display:block;width:100%;margin-top:14px;padding:16px;border:0;border-radius:12px;background:var(--blue);color:var(--onblue);font:700 22px "Barlow Condensed",sans-serif;cursor:pointer}
+.big.ok{background:var(--ok);color:#fff}
+.ghost{flex:1;padding:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;font:600 15px Barlow,sans-serif;cursor:pointer}
+.ghost:disabled,.del:disabled{opacity:.4}
+.btns{display:flex;gap:8px;margin-top:10px}
+label{display:block;margin-top:14px;font-size:14px;color:var(--mut)}
+input,textarea{width:100%;margin-top:4px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 17px Barlow,sans-serif}
+textarea{min-height:70px;resize:vertical}
+.tip{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+.next{margin:12px 2px 0;color:var(--mut);font-size:14px}
+.nav{display:flex;gap:8px;margin-top:10px}
+.sum{list-style:none;padding:0;margin:10px 0 0}
+.sum li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.sum li:last-child{border-bottom:0}
+.sum .w{font-weight:600;text-align:right;white-space:nowrap}
+.sum .skip{color:var(--mut);font-weight:500}
+.meta{color:var(--mut);font-size:14px}
+.note{margin-top:8px;font-size:14px;color:var(--mut);font-style:italic}
+.del{background:transparent;border:1.5px solid var(--line);color:var(--bad);border-radius:8px;padding:6px 12px;font:600 14px Barlow,sans-serif;cursor:pointer}
+.del.arm{border-color:var(--bad)}
+.del.cp{color:var(--blue)}
+.msg{margin-top:10px;font-size:14px;font-weight:600;color:var(--ok)}
+.msg:empty{display:none}
+.msg.bad{color:var(--bad)}
+.steps{margin:8px 0 0;padding-left:20px;font-size:15px}
+.steps li{margin:4px 0}
+a{color:var(--blue)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 4px}
+.stats.three{grid-template-columns:repeat(3,1fr)}
+.stat{background:var(--bg);border-radius:10px;padding:8px 6px;text-align:center}
+.stat .k{font-size:12px;color:var(--mut)}
+.stat .v{font:700 18px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.chart{position:relative;margin-top:8px;touch-action:pan-y}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .tt{position:absolute;top:0;transform:translateX(-50%);background:var(--ink);color:var(--card);font-size:13px;font-weight:600;padding:4px 8px;border-radius:6px;white-space:nowrap;pointer-events:none;display:none}
+.recent{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+.recent td{padding:5px 0;border-top:1px solid var(--line)}
+.recent td:last-child{text-align:right;font-weight:600}
+details summary{cursor:pointer;color:var(--blue);font-size:14px;font-weight:600;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;font:600 14px Barlow,sans-serif;cursor:pointer}
+.chip.on{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+.ex{padding:10px 0;border-bottom:1px solid var(--line)}
+.exn{min-width:0}
+.exb{display:flex;gap:6px;margin-top:8px}
+.exb .mini{min-width:40px}
+.mini{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:6px 9px;font:600 13px Barlow,sans-serif;cursor:pointer}
+.mini:disabled{opacity:.3}
+.mini.bad,.mini.arm{color:var(--bad)}
+.mini.arm{border-color:var(--bad)}
+.editbtn{display:block;width:100%;margin-top:10px}
+select{width:100%;margin-top:4px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 17px Barlow,sans-serif}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hidden{display:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><h1>Gym Plan</h1><button class="sync" id="syncst" onclick="showView('hist')"><b></b><span>Sync off</span></button></div>
+  <div class="tabs" id="tabs"></div>
+  <div id="wk">
+    <div class="row"><span>Rest between sets: <b id="restlbl"></b></span><span id="pt"></span></div>
+    <div class="bar"><i id="pb"></i></div>
+    <div id="main"></div>
+    <div class="next" id="nx"></div>
+    <div class="nav"><button class="ghost" id="bk">Back</button><button class="ghost" id="sk">Skip</button><button class="ghost" id="fn">Finish</button></div>
+    <button class="ghost editbtn" onclick="showView('edit')">✎ Add, remove or change exercises</button>
+  </div>
+  <div id="prog" class="hidden"></div>
+  <div id="hist" class="hidden"></div>
+  <div id="edit" class="hidden"></div>
+</div>
+<script>
+/* =====================================================================
+   EDIT YOUR WORKOUTS HERE
+   ---------------------------------------------------------------------
+   Each exercise is one line inside { }. Fields you can use:
+     name:   exercise name (also used for the how-to video and progress)
+     sets:   number of sets
+     reps:   reps text, e.g. '10-12' or '12 each side'
+     start:  starting weight note (adds a "Weight used" box to log)
+     hold:   default seconds for a timed hold, like a plank
+     timer:  seconds for a timed step, like cardio
+     note:   short instruction shown under the name (timed steps)
+     video:  optional link to a specific video, e.g. 'https://youtu.be/...'
+     search: optional custom YouTube search words
+   To add a new workout day, copy the whole B: [ ... ] block,
+   rename it C, and it will show up as a new tab.
+   Keep a comma between exercises and between workout blocks.
+   Keep exercise names the same if you want their progress
+   history to keep lining up.
+   You can also change exercises right in the app with the
+   "Add, remove or change exercises" button. Changes made in the
+   app sync between devices and take priority over this list.
+   "Reset to original plan" in the app goes back to this list.
+   ===================================================================== */
+
+var REST_SECONDS = 60;
+var M = 'a weight you could lift 15 times';
+
+var WARMUP = [
+  {name:'Easy cardio', timer:300, note:'Bike or treadmill, easy pace', search:'5 minute warm up before weight training'},
+  {name:'Bodyweight squats', sets:1, reps:'10'},
+  {name:'Arm circles', sets:1, reps:'10 each way'},
+  {name:'Walking lunges', sets:1, reps:'10'}
+];
+
+var WORKOUTS = {
+  A: [
+    {name:'Leg press machine', sets:3, reps:'10–12', start:M},
+    {name:'Chest press machine', sets:3, reps:'10–12', start:M},
+    {name:'One-arm dumbbell row', sets:3, reps:'10–12 each side', start:'15 lb'},
+    {name:'Dumbbell Romanian deadlift', sets:3, reps:'10', start:'15 lb each hand, lower for 3 sec'},
+    {name:'Seated dumbbell shoulder press', sets:2, reps:'10–12', start:'15 lb each hand'},
+    {name:'Plank', sets:3, reps:'Hold 20–30 sec', hold:30}
+  ],
+  B: [
+    {name:'Goblet squat', sets:3, reps:'10', start:'one 15 lb dumbbell, lower for 3 sec'},
+    {name:'Lat pulldown', sets:3, reps:'10–12', start:M},
+    {name:'Incline dumbbell press', sets:3, reps:'10', start:'15 lb each hand (flat bench is fine)'},
+    {name:'One-arm dumbbell row', sets:3, reps:'10 each side', start:'15 lb'},
+    {name:'Leg curl machine', sets:2, reps:'12', start:M},
+    {name:'Dumbbell curls', sets:2, reps:'12', start:'15 lb'},
+    {name:'Triceps pushdowns', sets:2, reps:'12', start:M}
+  ]
+};
+
+var FINISH = [
+  {name:'Easy cardio', timer:600, note:'Bike or incline walk, at a pace where you can still talk', search:'cool down cardio after weight training'},
+  {name:'Stretch', timer:180, note:'A few minutes of stretching', search:'full body stretch after workout'}
+];
+
+/* ===================== END OF EDITABLE SECTION ===================== */
+
+var S={w:Object.keys(WORKOUTS)[0],i:0,set:1,ph:'ready',end:0,tick:null,started:null,done:{},wts:{},times:{},saved:false},steps=[],ctx=null,view='plan';
+
+/* ---------- storage helpers ---------- */
+function ld(k){try{return localStorage.getItem('gym:'+k)||''}catch(e){return ''}}
+function sv(k,v){try{localStorage.setItem('gym:'+k,v)}catch(e){}}
+function rm(k){try{localStorage.removeItem('gym:'+k)}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmt(n){var m=Math.floor(n/60),s=n%60;return m+':'+(s<10?'0':'')+s}
+function when(t){var d=new Date(t);return d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'})+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
+function shortDate(t){return new Date(t).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}
+function tiny(t){return new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'})}
+function howUrl(st){return st.video||('https://www.youtube.com/results?search_query='+encodeURIComponent(st.search||('how to do '+st.name+' proper form')))}
+function num(s){var m=String(s==null?'':s).match(/(\d+(?:\.\d+)?)/);return m?parseFloat(m[1]):null}
+function unitOf(s){return /kg/i.test(String(s))?'kg':'lb'}
+function r1(n){return Math.round(n*10)/10}
+
+function idOf(e){return e.id||(e.date+'-'+e.w)}
+function getLog(){var l;try{l=JSON.parse(ld('log')||'[]')}catch(e){l=[]}l.forEach(function(e){e.id=idOf(e)});return l}
+function putLog(l){l.sort(function(a,b){return a.date-b.date});sv('log',JSON.stringify(l))}
+function getDel(){try{return JSON.parse(ld('deleted')||'[]')}catch(e){return []}}
+function lastFor(name,field){
+  var l=getLog();field=field||'weight';
+  for(var i=l.length-1;i>=0;i--){var it=l[i].items||[];for(var j=0;j<it.length;j++){if(it[j].name===name&&it[j][field]&&it[j].sets)return {v:it[j][field],date:l[i].date}}}
+  return null;
+}
+function bestFor(name,field){
+  var best=null;field=field||'weight';
+  getLog().forEach(function(e){(e.items||[]).forEach(function(it){if(it.name===name&&it.sets){var n=num(it[field]);if(n!=null&&(!best||n>best.n))best={n:n,v:it[field]}}})});
+  return best;
+}
+
+/* ---------- plan (editable in the app, synced) ---------- */
+var DEFAULT_PLAN=JSON.stringify({warmup:WARMUP,workouts:WORKOUTS,finish:FINISH});
+function localPlan(){try{var p=JSON.parse(ld('plan')||'null');if(p&&p.workouts&&Object.keys(p.workouts).length)return p}catch(e){}return null}
+function getPlan(){var p=localPlan();if(p)return p;p=JSON.parse(DEFAULT_PLAN);p.updated=0;return p}
+function applyPlan(){var p=getPlan();WARMUP=p.warmup||[];WORKOUTS=p.workouts;FINISH=p.finish||[]}
+function savePlan(p){
+  p.updated=Date.now();sv('plan',JSON.stringify(p));planChanged();sync();
+}
+function planChanged(){
+  applyPlan();
+  if(!WORKOUTS[S.w]){S.w=Object.keys(WORKOUTS)[0];fresh()}
+  build();if(S.i>steps.length)S.i=steps.length;chrome();
+}
+
+/* ---------- workout flow ---------- */
+function build(){
+  function tag(list,g){list.forEach(function(x){var o={};for(var k in x)o[k]=x[k];o.g=g;steps.push(o)})}
+  steps=[];tag(WARMUP,'Warm-up');tag(WORKOUTS[S.w],'Workout '+S.w);tag(FINISH,'Finish');
+}
+function saveSession(){sv('session',JSON.stringify({w:S.w,i:S.i,set:S.set,started:S.started,done:S.done,wts:S.wts,times:S.times,saved:S.saved}))}
+function loadSession(){
+  try{var o=JSON.parse(ld('session')||'null');
+    if(o&&o.started&&WORKOUTS[o.w]&&Date.now()-o.started<5*3600*1000){S.w=o.w;S.i=o.i;S.set=o.set||1;S.started=o.started;S.done=o.done||{};S.wts=o.wts||{};S.times=o.times||{};S.saved=!!o.saved}
+  }catch(e){}
+}
+function fresh(){stop();S.i=0;S.set=1;S.ph='ready';S.started=null;S.done={};S.wts={};S.times={};S.saved=false;rm('session')}
+
+function stop(){clearInterval(S.tick);S.tick=null}
+function audio(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume()}catch(e){}}
+function beep(){try{audio();
+  [0,.25].forEach(function(d){var o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);
+  o.frequency.value=880;g.gain.value=.25;o.start(ctx.currentTime+d);o.stop(ctx.currentTime+d+.15)});
+  if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}
+function run(sec,done){
+  stop();S.end=Date.now()+sec*1000;
+  S.tick=setInterval(function(){
+    var left=Math.ceil((S.end-Date.now())/1000);
+    if(left<=0){stop();beep();done()}else{var c=document.getElementById('clk');if(c){c.textContent=fmt(left);c.className='clock'+(left<=5?' low':'')}}
+  },200);
+}
+function go(n){stop();S.set=1;S.ph='ready';S.i=Math.max(0,Math.min(steps.length,n));render()}
+function setDone(){
+  var st=steps[S.i];
+  S.done[S.i]=S.set;
+  if((st.sets||1)<=1){go(S.i+1);return}
+  if(S.set>=st.sets){S.ph='done';render();return}
+  S.ph='rest';
+  run(REST_SECONDS,function(){S.set++;S.ph='ready';render()});
+  render();
+}
+function act(){
+  audio();
+  if(!S.started)S.started=Date.now();
+  var st=steps[S.i];
+  if(S.ph==='done'){go(S.i+1);return}
+  if(st.timer){S.ph='work';run(st.timer,function(){S.ph='done';S.done[S.i]=1;render()});render();return}
+  if(st.hold){S.ph='work';run(curT(st),setDone);render();return}
+  setDone();
+}
+function skipRest(){stop();S.set++;S.ph='ready';render()}
+function plus(){S.end+=15000}
+function setW(v){if(!S.started)S.started=Date.now();S.wts[steps[S.i].name]=v;saveSession()}
+function setT(v){if(!S.started)S.started=Date.now();S.times[steps[S.i].name]=v;saveSession()}
+function curW(name){if(S.wts[name]!=null)return S.wts[name];var l=lastFor(name);return l?l.v:''}
+function curT(st){var v=S.times[st.name];if(v==null){var l=lastFor(st.name,'time');v=l?l.v:st.hold}v=parseInt(v,10);return v>0?v:st.hold}
+
+function render(){
+  var st=steps[S.i],m=document.getElementById('main');
+  document.getElementById('pb').style.width=(S.i/steps.length*100)+'%';
+  document.getElementById('pt').textContent=S.i<steps.length?'Step '+(S.i+1)+' of '+steps.length:'All done';
+  document.getElementById('bk').disabled=S.i===0;
+  document.getElementById('sk').disabled=S.i>=steps.length;
+  document.getElementById('fn').disabled=S.i>=steps.length;
+  document.getElementById('nx').textContent=steps[S.i+1]?'Up next: '+steps[S.i+1].name:'';
+  saveSession();
+  if(!st){m.innerHTML=doneCard();return}
+  var h='<div class="card'+(S.ph==='rest'?' rest':'')+'"><div class="grp">'+esc(st.g)+'</div>';
+  if(S.ph==='rest'){
+    h+='<h2>Rest</h2><div class="clock" id="clk">'+fmt(Math.max(0,Math.ceil((S.end-Date.now())/1000)))+'</div>'
+     +'<div class="lbl">Next: set '+(S.set+1)+' of '+st.sets+', '+esc(st.name)+'</div>'
+     +'<div class="btns"><button class="ghost" onclick="plus()">+15 sec</button><button class="ghost" onclick="skipRest()">Skip rest</button></div>';
+  }else{
+    h+='<h2>'+esc(st.name)+'</h2>';
+    if(st.timer){
+      h+='<div class="target">'+esc(st.note||'')+'</div>';
+      h+='<a class="how" href="'+esc(howUrl(st))+'" target="_blank" rel="noopener">▶ How to do it</a>';
+      h+='<div class="clock" id="clk">'+fmt(S.ph==='work'?Math.max(0,Math.ceil((S.end-Date.now())/1000)):(S.ph==='done'?0:st.timer))+'</div>';
+      h+=S.ph==='ready'?'<button class="big" onclick="act()">Start timer</button>':S.ph==='done'?'<button class="big ok" onclick="act()">Next</button>':'<div class="lbl">Timer running</div>';
+    }else{
+      if(st.sets>1)h+='<span class="setpill">Set '+S.set+' of '+st.sets+'</span><br>';
+      h+='<div class="target">'+(st.sets>1?st.sets+' × ':'')+esc(st.reps)+'</div>';
+      if(st.start)h+='<div class="start">Start: '+esc(st.start)+'</div>';
+      h+='<a class="how" href="'+esc(howUrl(st))+'" target="_blank" rel="noopener">▶ How to do it</a>';
+      if(st.hold){
+        h+='<div class="clock" id="clk">'+fmt(S.ph==='work'?Math.max(0,Math.ceil((S.end-Date.now())/1000)):curT(st))+'</div>';
+        if(S.ph==='ready'){
+          var lt=lastFor(st.name,'time'),bt=bestFor(st.name,'time');
+          h+='<label>Hold time today (seconds)<input id="ht" type="number" inputmode="numeric" min="5" step="5" value="'+esc(curT(st))+'" oninput="setT(this.value);var c=document.getElementById(\'clk\');if(c&&this.value>0)c.textContent=fmt(parseInt(this.value,10))"></label>';
+          if(lt)h+='<div class="last">Last time: '+esc(lt.v)+' sec on '+shortDate(lt.date)+(bt?' · Best: '+esc(bt.v)+' sec':'')+'</div>';
+        }
+      }
+      if(st.start&&!st.hold){
+        var l=lastFor(st.name),b=bestFor(st.name);
+        h+='<label>Weight used today<input id="wt" value="'+esc(curW(st.name))+'" placeholder="e.g. 20 lb each hand" oninput="setW(this.value)"></label>';
+        if(l)h+='<div class="last">Last time: '+esc(l.v)+' on '+shortDate(l.date)+(b?' · Best: '+esc(b.v):'')+'</div>';
+      }
+      if(S.ph==='done')h+='<button class="big ok" onclick="act()">Next exercise</button>';
+      else if(S.ph==='work')h+='<div class="lbl">Hold steady</div>';
+      else h+='<button class="big" onclick="act()">'+(st.hold?'Start hold':((st.sets||1)===1?'Done':'Set done'))+'</button>';
+      if(st.start)h+='<div class="tip">Stop when you could do 2 or 3 more reps. Hit the top of the rep range on every set? Go up one small step next time.</div>';
+    }
+  }
+  m.innerHTML=h+'</div>';
+}
+
+function sessionItems(){
+  var out=[];
+  steps.forEach(function(st,i){
+    if(st.g.indexOf('Workout')!==0)return;
+    var done=S.done[i]||0;
+    out.push({name:st.name,weight:st.start&&!st.hold?curW(st.name):'',time:st.hold&&done?String(curT(st)):'',sets:done,of:st.sets||1});
+  });
+  return out;
+}
+function itemText(it){
+  if(!it.sets)return 'skipped';
+  var a=[];if(it.weight)a.push(it.weight);if(it.time)a.push(it.time+' sec');a.push(it.sets+'/'+it.of+' sets');return a.join(', ');
+}
+function itemLine(it){return '<li><span>'+esc(it.name)+'</span><span class="w'+(it.sets?'':' skip')+'">'+esc(itemText(it))+'</span></li>'}
+function doneCard(){
+  if(S.saved)return '<div class="card"><h2>Saved!</h2><div class="target">Nice work, Joe. This workout is in your History'+(tok()?' and will sync to your other devices.':'.')+'</div>'
+    +'<div class="btns"><button class="ghost" onclick="showView(\'prog\')">See progress</button><button class="ghost" onclick="fresh();render()">Start over</button></div></div>';
+  var mins=S.started?Math.max(1,Math.round((Date.now()-S.started)/60000)):0;
+  return '<div class="card"><h2>Workout complete</h2>'
+    +'<div class="meta">Workout '+esc(S.w)+(S.started?' · started '+esc(when(S.started))+' · '+mins+' min':'')+'</div>'
+    +'<ul class="sum">'+sessionItems().map(itemLine).join('')+'</ul>'
+    +'<label>Notes (optional)<textarea id="notes" placeholder="How did it feel? Anything to change next time?"></textarea></label>'
+    +'<button class="big ok" onclick="saveWorkout()">Save workout</button>'
+    +'<div class="btns"><button class="ghost" onclick="go(0)">Back to start</button></div></div>';
+}
+function saveWorkout(){
+  var now=Date.now(),start=S.started||now;
+  var n=document.getElementById('notes');
+  var l=getLog();
+  l.push({id:start+'-'+S.w,date:start,end:now,w:S.w,mins:Math.max(1,Math.round((now-start)/60000)),notes:n?n.value.trim():'',items:sessionItems()});
+  putLog(l);
+  S.saved=true;render();sync();
+}
+
+/* ---------- GitHub Gist sync ---------- */
+var API='https://api.github.com',GFILE='gym-log.json',SY={busy:false,again:false,state:'off',msg:'',at:0};
+function tok(){return ld('token')}
+function gh(path,opt){
+  opt=opt||{};
+  opt.headers={'Authorization':'Bearer '+tok(),'Accept':'application/vnd.github+json'};
+  if(opt.body)opt.headers['Content-Type']='application/json';
+  opt.cache='no-store';
+  return fetch(API+path,opt).then(function(r){
+    if(r.ok)return r.json();
+    var e=new Error(r.status===401?'GitHub did not accept the token. Make sure you pasted the whole thing and it has the "gist" box checked.':(r.status===404?'not found':'GitHub error '+r.status));
+    e.status=r.status;throw e;
+  });
+}
+async function findOrMakeGist(){
+  for(var p=1;p<=5;p++){
+    var list=await gh('/gists?per_page=100&page='+p);
+    for(var i=0;i<list.length;i++)if(list[i].files&&list[i].files[GFILE])return list[i].id;
+    if(list.length<100)break;
+  }
+  var files={};files[GFILE]={content:JSON.stringify({version:1,log:[],deleted:[]})};
+  var g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'Gym Plan workout log (synced by the Gym Plan app)',public:false,files:files})});
+  return g.id;
+}
+async function pullRemote(id){
+  var g=await gh('/gists/'+id),f=g.files&&g.files[GFILE];
+  if(!f)return {version:1,log:[],deleted:[],plan:null};
+  var txt=f.truncated?await (await fetch(f.raw_url,{cache:'no-store'})).text():f.content;
+  var d;try{d=JSON.parse(txt||'{}')}catch(e){d={}}
+  return {version:1,log:d.log||[],deleted:d.deleted||[],plan:d.plan||null};
+}
+function merge(local,ldel,remote){
+  var del={};ldel.concat(remote.deleted).forEach(function(x){del[x]=1});
+  var map={};remote.log.concat(local).forEach(function(e){e.id=idOf(e);if(!map[e.id])map[e.id]=e});
+  var log=Object.keys(map).map(function(k){return map[k]}).filter(function(e){return !del[e.id]});
+  log.sort(function(a,b){return a.date-b.date});
+  var lp=localPlan(),rp=remote.plan,plan=!rp?lp:!lp?rp:((rp.updated||0)>(lp.updated||0)?rp:lp);
+  return {version:1,log:log,deleted:Object.keys(del).sort(),plan:plan};
+}
+function canon(d){return JSON.stringify({l:d.log.map(function(e){return e.id}).sort(),d:(d.deleted||[]).slice().sort(),p:d.plan?(d.plan.updated||0):0})}
+async function sync(){
+  if(!tok()){setSync('off');return}
+  if(!navigator.onLine){setSync('offline');return}
+  if(SY.busy){SY.again=true;return}
+  SY.busy=true;setSync('busy');
+  try{
+    var id=ld('gist');
+    if(!id){id=await findOrMakeGist();sv('gist',id)}
+    var remote;
+    try{remote=await pullRemote(id)}catch(e){if(e.status===404){rm('gist');id=await findOrMakeGist();sv('gist',id);remote=await pullRemote(id)}else throw e}
+    var merged=merge(getLog(),getDel(),remote);
+    if(canon(merged)!==canon(remote)){
+      var files={};files[GFILE]={content:JSON.stringify(merged)};
+      await gh('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:files})});
+    }
+    var before=canon({log:getLog(),deleted:getDel(),plan:localPlan()});
+    putLog(merged.log);sv('deleted',JSON.stringify(merged.deleted));
+    var lpn=localPlan();if(merged.plan&&(!lpn||(merged.plan.updated||0)>(lpn.updated||0))){sv('plan',JSON.stringify(merged.plan));planChanged()}
+    SY.at=Date.now();sv('lastSync',String(SY.at));setSync('ok');
+    if(before!==canon(merged))refreshView();
+  }catch(e){
+    setSync(e.status?'bad':'offline',e.status?e.message:'');
+  }finally{
+    SY.busy=false;
+    if(SY.again){SY.again=false;sync()}
+  }
+}
+function setSync(state,msg){
+  SY.state=state;SY.msg=msg||'';
+  var b=document.getElementById('syncst'),t={off:'Sync off',busy:'Syncing…',ok:'Synced '+(SY.at?new Date(SY.at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):''),bad:'Sync problem',offline:'Offline, will sync later'}[state];
+  b.className='sync '+(state==='ok'?'ok':state==='bad'?'bad':state==='busy'?'busy':'');
+  b.querySelector('span').textContent=t;
+  var sc=document.getElementById('synccard');if(sc)sc.outerHTML=syncCard();
+}
+function refreshView(){
+  if(view==='hist')renderHist();
+  else if(view==='prog')renderProg();
+  else if(view==='edit'){if(!ED.form)renderEdit()}
+  else{var a=document.activeElement;if(!a||(a.tagName!=='INPUT'&&a.tagName!=='TEXTAREA'))render()}
+}
+function syncCard(){
+  var h='<div class="card" id="synccard"><h3>Sync between devices</h3>';
+  if(!tok()){
+    h+='<div class="meta">Connect GitHub once on each device (iPhone, iPad, computer). Your history then syncs everywhere automatically.</div>'
+      +'<ol class="steps"><li><a href="https://github.com/settings/tokens/new?scopes=gist&description=Gym%20Plan%20sync" target="_blank" rel="noopener">Open this GitHub page</a> (sign in if asked).</li>'
+      +'<li>Set <b>Expiration</b> to <b>No expiration</b>. Leave only the <b>gist</b> box checked.</li>'
+      +'<li>Tap <b>Generate token</b> at the bottom, then copy the code that starts with <b>ghp_</b>.</li>'
+      +'<li>Paste it below and tap Connect. Save the code somewhere safe (like Notes) for your other devices.</li></ol>'
+      +'<label>GitHub token<input id="tokin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_…"></label>'
+      +'<button class="big" onclick="connect()">Connect</button>';
+  }else{
+    var last=+ld('lastSync');
+    h+='<div class="meta">'+(SY.state==='busy'?'Syncing now…':SY.state==='bad'?'':SY.state==='offline'?'No connection right now. Your workouts are saved on this device and will sync when you are back online.':(last?'Connected. Last synced '+esc(when(last))+'.':'Connected.'))+'</div>'
+      +(SY.state==='bad'?'<div class="msg bad">'+esc(SY.msg)+'</div>':'')
+      +'<div class="btns"><button class="ghost" onclick="sync()">Sync now</button><button class="ghost" onclick="disconnect(this)">Disconnect</button></div>'
+      +(ld('gist')?'<div class="meta" style="margin-top:8px"><a href="https://gist.github.com/'+esc(ld('gist'))+'" target="_blank" rel="noopener">View your saved data on GitHub</a></div>':'');
+  }
+  return h+'</div>';
+}
+function connect(){
+  var v=(document.getElementById('tokin').value||'').trim();
+  if(!v){return}
+  sv('token',v);rm('gist');renderHist();sync();
+}
+function disconnect(b){
+  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to disconnect';setTimeout(function(){b.classList.remove('arm');b.textContent='Disconnect'},3000);return}
+  rm('token');rm('gist');setSync('off');renderHist();
+}
+
+/* ---------- History ---------- */
+function renderHist(){
+  var l=getLog(),has=l.length>0,h=syncCard();
+  h+='<div class="card"><h3>Back up or move your log</h3>'
+    +'<div class="meta">Download or copy your log as a backup. Import loads a backup into this device. Workouts already here are skipped.</div>'
+    +'<div class="btns"><button class="ghost" onclick="exportCsv()"'+(has?'':' disabled')+'>Download CSV</button><button class="ghost" onclick="copyAll(this)"'+(has?'':' disabled')+'>Copy all</button></div>'
+    +'<div class="btns"><button class="ghost" onclick="document.getElementById(\'impf\').click()">Import file</button><button class="ghost" onclick="togglePaste()">Paste to import</button></div>'
+    +'<input type="file" id="impf" accept=".csv,text/csv,text/plain" class="hidden" onchange="importFile(this)">'
+    +'<div id="pastebox" class="hidden"><label>Paste a copied log here<textarea id="pastetxt" placeholder="Paste what you copied with Copy all"></textarea></label>'
+    +'<button class="big" onclick="importPaste()">Import</button></div>'
+    +'<div id="impmsg" class="msg"></div></div>';
+  if(!has)h+='<div class="card"><h3>No workouts saved yet</h3><div class="meta">Finish a workout and tap Save workout. It will show up here.</div></div>';
+  for(var i=l.length-1;i>=0;i--){
+    var e=l[i];
+    h+='<div class="card"><h3>Workout '+esc(e.w)+'</h3><div class="meta">'+esc(when(e.date))+' · '+e.mins+' min</div>'
+      +'<ul class="sum">'+(e.items||[]).map(itemLine).join('')+'</ul>'
+      +(e.notes?'<div class="note">'+esc(e.notes)+'</div>':'')
+      +'<div class="btns"><button class="del cp" onclick="copyOne(\''+esc(e.id)+'\',this)">Copy</button><button class="del" onclick="del(\''+esc(e.id)+'\',this)">Delete</button></div></div>';
+  }
+  document.getElementById('hist').innerHTML=h;
+}
+function del(id,b){
+  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to delete';setTimeout(function(){b.classList.remove('arm');b.textContent='Delete'},3000);return}
+  putLog(getLog().filter(function(e){return e.id!==id}));
+  var d=getDel();if(d.indexOf(id)<0)d.push(id);sv('deleted',JSON.stringify(d));
+  renderHist();sync();
+}
+
+/* ---------- copy, download and import ---------- */
+function csvText(list){
+  function q(v){v=String(v==null?'':v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+  var rows=[['Date','Start time','Workout','Minutes','Exercise','Weight','Hold (sec)','Sets done','Sets planned','Notes','Started (ISO)']];
+  list.forEach(function(e){var d=new Date(e.date),iso=d.toISOString();
+    (e.items&&e.items.length?e.items:[{name:''}]).forEach(function(it){
+      rows.push([d.toLocaleDateString(),d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}),e.w,e.mins,it.name,it.weight,it.time,it.sets,it.of,e.notes,iso])})});
+  return rows.map(function(r){return r.map(q).join(',')}).join('\n');
+}
+function exportCsv(){
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csvText(getLog())],{type:'text/csv'}));
+  a.download='gym-log-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();
+}
+function entryText(e){
+  var t='Workout '+e.w+', '+when(e.date)+' ('+e.mins+' min)\n';
+  (e.items||[]).forEach(function(it){t+=it.name+': '+itemText(it)+'\n'});
+  if(e.notes)t+='Notes: '+e.notes+'\n';
+  return t;
+}
+function flash(b,txt){if(!b)return;var o=b.textContent;b.textContent=txt;setTimeout(function(){b.textContent=o},1800)}
+function copyText(t,b){
+  function fallback(){
+    var ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.top='-1000px';
+    document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);
+    var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+    ta.remove();flash(b,ok?'Copied!':'Copy failed');
+  }
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(function(){flash(b,'Copied!')},fallback)}else fallback();
+}
+function copyOne(id,b){var e=getLog().filter(function(x){return x.id===id})[0];if(e)copyText(entryText(e),b)}
+function copyAll(b){copyText(csvText(getLog()),b)}
+function parseCsv(s){
+  var rows=[],row=[],f='',q=false,i,c;
+  s=s.replace(/^﻿/,'');
+  for(i=0;i<s.length;i++){c=s[i];
+    if(q){if(c==='"'){if(s[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;
+    else if(c===','){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&s[i+1]==='\n')i++;row.push(f);f='';rows.push(row);row=[]}
+    else f+=c}
+  if(f!==''||row.length){row.push(f);rows.push(row)}
+  return rows.filter(function(r){return r.some(function(x){return x.trim()!==''})});
+}
+function importCsv(text){
+  var rows=parseCsv(text||'');
+  if(rows.length<2)throw new Error('Nothing to import. Make sure you pasted or picked a log from this app.');
+  var head=rows[0].map(function(x){return x.trim().toLowerCase()});
+  function col(n){return head.indexOf(n.toLowerCase())}
+  var C={date:col('Date'),time:col('Start time'),w:col('Workout'),mins:col('Minutes'),name:col('Exercise'),weight:col('Weight'),hold:col('Hold (sec)'),sets:col('Sets done'),of:col('Sets planned'),notes:col('Notes'),iso:col('Started (ISO)')};
+  if(C.name<0||C.w<0||(C.iso<0&&C.date<0))throw new Error('That does not look like a gym log from this app.');
+  function g(r,k){return C[k]>=0&&r[C[k]]!=null?r[C[k]].trim():''}
+  var groups={},order=[];
+  rows.slice(1).forEach(function(r){
+    var t=g(r,'iso')?Date.parse(g(r,'iso')):Date.parse(g(r,'date')+' '+g(r,'time'));
+    if(isNaN(t))return;
+    var key=t+'-'+g(r,'w');
+    if(!groups[key]){var mins=parseInt(g(r,'mins'),10)||0;groups[key]={id:key,date:t,end:t+mins*60000,w:g(r,'w'),mins:mins,notes:g(r,'notes'),items:[]};order.push(key)}
+    if(g(r,'name'))groups[key].items.push({name:g(r,'name'),weight:g(r,'weight'),time:g(r,'hold'),sets:parseInt(g(r,'sets'),10)||0,of:parseInt(g(r,'of'),10)||0});
+  });
+  var log=getLog(),dels=getDel(),added=0,skipped=0;
+  order.forEach(function(k){
+    var e=groups[k];
+    var dup=log.some(function(x){return x.id===e.id||(x.w===e.w&&Math.abs(x.date-e.date)<60000)});
+    if(dup)skipped++;else{log.push(e);added++;var di=dels.indexOf(e.id);if(di>=0)dels.splice(di,1)}
+  });
+  putLog(log);sv('deleted',JSON.stringify(dels));
+  return {added:added,skipped:skipped};
+}
+function showImport(res,err){
+  renderHist();
+  var m=document.getElementById('impmsg');
+  if(err){m.className='msg bad';m.textContent=err.message||String(err);return}
+  m.className='msg';
+  m.textContent='Imported '+res.added+' workout'+(res.added===1?'':'s')+(res.skipped?', skipped '+res.skipped+' already here':'')+'.';
+  if(res.added)sync();
+}
+function importFile(inp){
+  var f=inp.files&&inp.files[0];if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(){try{showImport(importCsv(rd.result))}catch(e){showImport(null,e)}};
+  rd.onerror=function(){showImport(null,new Error('Could not read that file.'))};
+  rd.readAsText(f);
+}
+function togglePaste(){var p=document.getElementById('pastebox');p.className=p.className?'':'hidden';if(!p.className)document.getElementById('pastetxt').focus()}
+function importPaste(){try{showImport(importCsv(document.getElementById('pastetxt').value))}catch(e){showImport(null,e)}}
+
+/* ---------- Progress ---------- */
+var CH=[];
+function exerciseOrder(){
+  var seen={},out=[];
+  Object.keys(WORKOUTS).forEach(function(k){WORKOUTS[k].forEach(function(x){if(!seen[x.name]){seen[x.name]=1;out.push(x.name)}})});
+  getLog().forEach(function(e){(e.items||[]).forEach(function(it){if(!seen[it.name]){seen[it.name]=1;out.push(it.name)}})});
+  return out;
+}
+function seriesFor(name){
+  var pts=[],unit='lb',kind='weight';
+  getLog().forEach(function(e){(e.items||[]).forEach(function(it){
+    if(it.name!==name||!it.sets)return;
+    var v=null;
+    if(it.time&&num(it.time)!=null){v=num(it.time);kind='time'}
+    else if(num(it.weight)!=null){v=num(it.weight);unit=unitOf(it.weight)}
+    if(v!=null)pts.push({t:e.date,v:v,raw:kind==='time'?v+' sec':it.weight,sets:it.sets+'/'+it.of})
+  })});
+  return {pts:pts,unit:kind==='time'?'sec':unit,kind:kind};
+}
+function chart(pts,unit){
+  var W=320,H=150,L=34,R=12,T=16,B=24,n=pts.length,idx=CH.length;
+  var t0=pts[0].t,t1=pts[n-1].t,useIdx=t1-t0<3600000;
+  var vs=pts.map(function(p){return p.v}),lo=Math.min.apply(null,vs),hi=Math.max.apply(null,vs);
+  if(hi===lo){lo=Math.max(0,lo-5);hi=hi+5}else{var pad=(hi-lo)*.15;lo=Math.max(0,lo-pad);hi+=pad}lo=Math.floor(lo);hi=Math.ceil(hi);if((hi-lo)%2)hi++;
+  function X(p,i){var f=n<2?.5:(useIdx?i/(n-1):(p.t-t0)/(t1-t0));return L+f*(W-L-R)}
+  function Y(v){return T+(1-(v-lo)/(hi-lo))*(H-T-B)}
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(unit)+' over time">';
+  [lo,(lo+hi)/2,hi].forEach(function(v){var y=Y(v);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--grid)" stroke-width="1"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="var(--mut)">'+r1(v)+'</text>'});
+  s+='<text x="'+L+'" y="'+(H-6)+'" font-size="11" fill="var(--mut)">'+esc(tiny(t0))+'</text>';
+  if(n>1)s+='<text x="'+(W-R)+'" y="'+(H-6)+'" text-anchor="end" font-size="11" fill="var(--mut)">'+esc(tiny(t1))+'</text>';
+  var xy=pts.map(function(p,i){return [X(p,i),Y(p.v)]});
+  if(n>1)s+='<polyline points="'+xy.map(function(a){return a[0].toFixed(1)+','+a[1].toFixed(1)}).join(' ')+'" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+  s+='<line class="xh" x1="0" x2="0" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--mut)" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>';
+  xy.forEach(function(a,i){s+='<circle cx="'+a[0].toFixed(1)+'" cy="'+a[1].toFixed(1)+'" r="'+(i===n-1?5:4)+'" fill="var(--blue)" stroke="var(--card)" stroke-width="2"/>'});
+  s+='</svg>';
+  CH.push({xy:xy,pts:pts,W:W,unit:unit});
+  return '<div class="chart" data-c="'+idx+'">'+s+'<div class="tt"></div></div>';
+}
+function bindCharts(root){
+  root.querySelectorAll('.chart').forEach(function(el){
+    var c=CH[+el.getAttribute('data-c')],svg=el.querySelector('svg'),tt=el.querySelector('.tt'),xh=el.querySelector('.xh');
+    function show(ev){
+      var r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*c.W,bi=0,bd=1e9;
+      c.xy.forEach(function(a,i){var d=Math.abs(a[0]-x);if(d<bd){bd=d;bi=i}});
+      var a=c.xy[bi],p=c.pts[bi];
+      tt.textContent=tiny(p.t)+': '+p.raw+(p.sets?' ('+p.sets+' sets)':'');
+      tt.style.left=Math.min(Math.max(a[0]/c.W*100,18),82)+'%';tt.style.top=(a[1]/c.W*r.width-34)+'px';tt.style.display='block';
+      xh.setAttribute('x1',a[0]);xh.setAttribute('x2',a[0]);xh.setAttribute('opacity','1');
+    }
+    function hide(){tt.style.display='none';xh.setAttribute('opacity','0')}
+    el.addEventListener('pointerdown',show);el.addEventListener('pointermove',show);el.addEventListener('pointerleave',hide);
+  });
+}
+function stat(k,v){return '<div class="stat"><div class="k">'+esc(k)+'</div><div class="v">'+esc(v)+'</div></div>'}
+function renderProg(){
+  CH=[];var l=getLog(),h='',root=document.getElementById('prog');
+  if(!l.length){root.innerHTML='<div class="card"><h3>No progress yet</h3><div class="meta">Save a workout and your weights, hold times and workout lengths will show up here as charts.</div></div>';return}
+  var now=new Date(),month=l.filter(function(e){var d=new Date(e.date);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()}).length;
+  var wk=l.filter(function(e){return Date.now()-e.date<28*86400000}).length;
+  var avg=Math.round(l.reduce(function(s,e){return s+(e.mins||0)},0)/l.length);
+  h+='<div class="card"><h3>Overview</h3><div class="stats">'+stat('Workouts',l.length)+stat('This month',month)+stat('Per week',r1(wk/4))+stat('Avg length',avg+' min')+'</div>'
+    +'<div class="meta">Per week is your average over the last 4 weeks. Tap or drag on any chart to see each workout.</div>';
+  var lp=l.filter(function(e){return e.mins}).map(function(e){return {t:e.date,v:e.mins,raw:e.mins+' min, Workout '+e.w}});
+  if(lp.length>1)h+='<div class="meta" style="margin-top:10px"><b>Workout length</b> (minutes)</div>'+chart(lp,'min');
+  h+='</div>';
+  exerciseOrder().forEach(function(name){
+    var s=seriesFor(name),p=s.pts;if(!p.length)return;
+    var first=p[0].v,last=p[p.length-1].v,best=Math.max.apply(null,p.map(function(x){return x.v})),ch=r1(last-first);
+    var u=s.unit,pct=first?Math.round((last-first)/first*100):0;
+    h+='<div class="card"><h3>'+esc(name)+'</h3>'
+      +'<div class="stats">'+stat('Started',r1(first)+' '+u)+stat('Now',r1(last)+' '+u)+stat('Best',r1(best)+' '+u)+stat('Change',(ch>0?'+':'')+ch+' '+u)+'</div>'
+      +'<div class="meta">'+p.length+' workout'+(p.length===1?'':'s')+' logged'+(p.length>1&&pct?' · '+(pct>0?'up ':'down ')+Math.abs(pct)+'% since '+esc(tiny(p[0].t)):'')+'</div>';
+    if(p.length>1)h+=chart(p,u);else h+='<div class="meta" style="margin-top:6px">Log this one a couple more times to see a trend line.</div>';
+    h+='<details><summary>Recent entries</summary><table class="recent">'+p.slice(-6).reverse().map(function(x){return '<tr><td>'+esc(shortDate(x.t))+'</td><td>'+esc(x.raw)+', '+esc(x.sets)+' sets</td></tr>'}).join('')+'</table></details>';
+    h+='<a class="how" href="'+esc(howUrl({name:name}))+'" target="_blank" rel="noopener">▶ How to do it</a></div>';
+  });
+  root.innerHTML=h;bindCharts(root);
+}
+
+/* ---------- plan editor ---------- */
+var ED={sec:null,form:null};
+function secList(p){return ['warmup'].concat(Object.keys(p.workouts).map(function(k){return 'w:'+k}),['finish'])}
+function secLabel(s){return s==='warmup'?'Warm-up':s==='finish'?'Finish':'Workout '+s.slice(2)}
+function secArr(p,s){if(s==='warmup')return p.warmup=p.warmup||[];if(s==='finish')return p.finish=p.finish||[];return p.workouts[s.slice(2)]}
+function exType(x){return x.timer?'timer':x.hold?'hold':x.start?'weights':'reps'}
+function exSummary(x){
+  var t=exType(x);
+  if(t==='timer')return (Math.round(x.timer/6)/10)+' min timer'+(x.note?' · '+x.note:'');
+  var s=(x.sets||1)+' × '+(t==='hold'?x.hold+' sec hold':(x.reps||''));
+  if(x.start)s+=' · Start: '+x.start;
+  return s;
+}
+function armed(b,txt){if(b.classList.contains('arm'))return true;var o=b.textContent;b.classList.add('arm');b.textContent=txt;setTimeout(function(){b.classList.remove('arm');b.textContent=o},3000);return false}
+function renderEdit(){
+  var p=getPlan();if(!ED.sec||secList(p).indexOf(ED.sec)<0)ED.sec='w:'+S.w;
+  var arr=secArr(p,ED.sec)||[],h='';
+  h+='<div class="card"><h3>Edit your plan</h3><div class="meta">Pick a section, then add, remove, reorder or change exercises. Changes save right away'+(tok()?' and sync to your other devices':'')+'.</div>'
+    +'<div class="chips">'+secList(p).map(function(s){return '<button class="chip'+(s===ED.sec?' on':'')+'" onclick="edSec(\''+s+'\')">'+esc(secLabel(s))+'</button>'}).join('')
+    +'<button class="chip" onclick="addDay()">+ New workout day</button></div></div>';
+  if(ED.form){h+=formCard(arr)}
+  else{
+    h+='<div class="card"><h3>'+esc(secLabel(ED.sec))+'</h3>';
+    if(!arr.length)h+='<div class="meta">No exercises here yet. Tap Add exercise to start.</div>';
+    arr.forEach(function(x,i){
+      h+='<div class="ex"><div class="exn"><b>'+esc(x.name)+'</b><div class="meta">'+esc(exSummary(x))+'</div></div><div class="exb">'
+        +'<button class="mini" onclick="edMove('+i+',-1)"'+(i?'':' disabled')+' aria-label="Move up">↑</button>'
+        +'<button class="mini" onclick="edMove('+i+',1)"'+(i<arr.length-1?'':' disabled')+' aria-label="Move down">↓</button>'
+        +'<button class="mini" onclick="edOpen('+i+')">Edit</button>'
+        +'<button class="mini bad" onclick="edRemove('+i+',this)">Remove</button></div></div>';
+    });
+    h+='<button class="big" onclick="edOpen(-1)">+ Add exercise</button>';
+    if(ED.sec.indexOf('w:')===0&&Object.keys(p.workouts).length>1)h+='<div class="btns"><button class="del" onclick="delDay(this)">Delete '+esc(secLabel(ED.sec))+'</button></div>';
+    h+='</div>';
+    h+='<div class="card"><h3>Start fresh</h3><div class="meta">Put every section back to the original plan. Your saved workout history and progress stay the same.</div>'
+      +'<div class="btns"><button class="del" onclick="resetPlan(this)">Reset to original plan</button><button class="ghost" onclick="showView(\'plan\')">Done</button></div></div>';
+  }
+  document.getElementById('edit').innerHTML=h;
+}
+function edSec(s){ED.sec=s;ED.form=null;renderEdit()}
+function edMove(i,d){var p=getPlan(),a=secArr(p,ED.sec),j=i+d;if(j<0||j>=a.length)return;var t=a[i];a[i]=a[j];a[j]=t;savePlan(p);renderEdit()}
+function edRemove(i,b){if(!armed(b,'Tap again'))return;var p=getPlan();secArr(p,ED.sec).splice(i,1);savePlan(p);renderEdit()}
+function addDay(){
+  var p=getPlan(),L='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(function(c){return !p.workouts[c]})[0];
+  if(!L)return;p.workouts[L]=[];savePlan(p);ED.sec='w:'+L;ED.form=null;renderEdit();
+}
+function delDay(b){
+  var k=ED.sec.slice(2);if(!armed(b,'Tap again to delete Workout '+k))return;
+  var p=getPlan();delete p.workouts[k];savePlan(p);ED.sec='w:'+Object.keys(p.workouts)[0];renderEdit();
+}
+function resetPlan(b){
+  if(!armed(b,'Tap again to reset'))return;
+  var p=JSON.parse(DEFAULT_PLAN);savePlan(p);ED.sec=null;ED.form=null;renderEdit();
+}
+function edOpen(i){ED.form={idx:i,type:null,draft:null};renderEdit();window.scrollTo(0,0);var n=document.getElementById('f_name');if(n&&i<0)n.focus()}
+function readForm(){
+  function v(id){var e=document.getElementById(id);return e?e.value.trim():undefined}
+  return {name:v('f_name'),sets:v('f_sets'),reps:v('f_reps'),start:v('f_start'),hold:v('f_hold'),mins:v('f_mins'),note:v('f_note'),video:v('f_video')};
+}
+function edType(t){var d=readForm(),o=ED.form.draft||{};for(var k in d)if(d[k]!==undefined)o[k]=d[k];ED.form.draft=o;ED.form.type=t;renderEdit()}
+function formCard(arr){
+  var i=ED.form.idx,x=i>=0?arr[i]:{sets:3,reps:'10–12',start:M};
+  var t=ED.form.type||(i>=0?exType(x):'weights');
+  var d=ED.form.draft||{name:x.name||'',sets:x.sets||3,reps:x.reps&&exType(x)!=='hold'?x.reps:'10–12',start:x.start||'',hold:x.hold||30,mins:x.timer?Math.round(x.timer/6)/10:5,note:x.note||'',video:x.video||''};
+  function f(id,label,val,extra){return '<label>'+label+'<input id="'+id+'" value="'+esc(val==null?'':val)+'" '+(extra||'')+'></label>'}
+  var types=[['weights','Weights (log the weight used)'],['reps','Bodyweight or reps only'],['hold','Timed hold, like a plank'],['timer','Timer, like cardio or stretching']];
+  var h='<div class="card"><h3>'+(i>=0?'Edit exercise':'Add exercise to '+esc(secLabel(ED.sec)))+'</h3>'
+    +f('f_name','Name',d.name,'placeholder="e.g. Cable row" autocapitalize="words"')
+    +'<label>Type<select id="f_type" onchange="edType(this.value)">'+types.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===t?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>';
+  if(t==='weights'||t==='reps')h+='<div class="two">'+f('f_sets','Sets',d.sets,'type="number" inputmode="numeric" min="1"')+f('f_reps','Reps',d.reps,'placeholder="e.g. 10–12"')+'</div>';
+  if(t==='weights')h+=f('f_start','Starting weight or note',d.start,'placeholder="e.g. 15 lb each hand"');
+  if(t==='hold')h+='<div class="two">'+f('f_sets','Sets',d.sets,'type="number" inputmode="numeric" min="1"')+f('f_hold','Seconds per hold',d.hold,'type="number" inputmode="numeric" min="5"')+'</div>';
+  if(t==='timer')h+=f('f_mins','Length (minutes)',d.mins,'type="number" inputmode="decimal" min="0.5" step="0.5"')+f('f_note','Instructions (optional)',d.note,'placeholder="e.g. Easy pace on the bike"');
+  h+=f('f_video','Video link (optional)',d.video,'type="url" placeholder="Leave blank to search YouTube automatically" autocapitalize="off"');
+  if(i>=0)h+='<div class="meta" style="margin-top:8px">Keep the name the same to keep this exercise\'s progress history lined up.</div>';
+  h+='<div id="f_msg" class="msg bad"></div><button class="big" onclick="edSave()">'+(i>=0?'Save changes':'Add exercise')+'</button>'
+    +'<div class="btns"><button class="ghost" onclick="ED.form=null;renderEdit()">Cancel</button></div></div>';
+  return h;
+}
+function edSave(){
+  var d=readForm(),t=document.getElementById('f_type').value,m=document.getElementById('f_msg');
+  if(!d.name){m.textContent='Give the exercise a name.';return}
+  var p=getPlan(),a=secArr(p,ED.sec),i=ED.form.idx,old=i>=0?a[i]:null,o={name:d.name};
+  var sets=Math.max(1,parseInt(d.sets,10)||1);
+  if(t==='weights'){o.sets=sets;o.reps=d.reps||'10';o.start=d.start||'pick a comfortable weight'}
+  else if(t==='reps'){o.sets=sets;o.reps=d.reps||'10'}
+  else if(t==='hold'){var hs=Math.max(5,parseInt(d.hold,10)||30);o.sets=sets;o.hold=hs;o.reps='Hold '+hs+' sec'}
+  else{o.timer=Math.max(30,Math.round((parseFloat(d.mins)||5)*60));if(d.note)o.note=d.note}
+  if(d.video){if(!/^https?:\/\//i.test(d.video)){m.textContent='The video link should start with https://';return}o.video=d.video}
+  if(old&&old.search&&old.name===o.name)o.search=old.search;
+  if(i>=0)a[i]=o;else a.push(o);
+  savePlan(p);ED.form=null;renderEdit();
+}
+
+/* ---------- tabs and startup ---------- */
+function showView(v){
+  view=v;
+  document.getElementById('wk').className=v==='plan'?'':'hidden';
+  document.getElementById('hist').className=v==='hist'?'':'hidden';
+  document.getElementById('prog').className=v==='prog'?'':'hidden';
+  document.getElementById('edit').className=v==='edit'?'':'hidden';
+  chrome();
+  if(v==='hist')renderHist();else if(v==='prog')renderProg();else if(v==='edit'){ED.form=null;renderEdit()}else render();
+  window.scrollTo(0,0);
+}
+function chrome(){
+  var t=document.getElementById('tabs');t.innerHTML='';
+  function tab(label,on,fn){var b=document.createElement('button');b.textContent=label;b.className=on?'on':'';b.onclick=fn;t.appendChild(b)}
+  var many=Object.keys(WORKOUTS).length>2;
+  Object.keys(WORKOUTS).forEach(function(x){tab((many?'':'Workout ')+x,view==='plan'&&S.w===x,function(){if(S.w!==x){S.w=x;fresh();build()}showView('plan')})});
+  tab('Progress',view==='prog',function(){showView('prog')});
+  tab('History',view==='hist',function(){showView('hist')});
+  document.getElementById('restlbl').textContent=REST_SECONDS+' sec';
+}
+document.getElementById('bk').onclick=function(){go(S.i-1)};
+document.getElementById('sk').onclick=function(){go(S.i+1)};
+document.getElementById('fn').onclick=function(){go(steps.length)};
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')sync()});
+window.addEventListener('online',function(){sync()});
+SY.at=+ld('lastSync')||0;
+applyPlan();if(!WORKOUTS[S.w])S.w=Object.keys(WORKOUTS)[0];loadSession();build();chrome();render();
+setSync(tok()?'ok':'off');sync();
+</script>
+</body>
+</html>
