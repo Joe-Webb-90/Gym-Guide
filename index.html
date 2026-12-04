@@ -95,6 +95,12 @@ details summary{cursor:pointer;color:var(--blue);font-size:14px;font-weight:600;
 .editbtn{display:block;width:100%;margin-top:10px}
 select{width:100%;margin-top:4px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 17px Barlow,sans-serif}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sugg{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1.5px solid var(--line);font-size:15px}
+.sugg.up{border-color:var(--ok)}
+.sugg .sm{display:block;margin-top:4px;color:var(--mut);font-size:13px}
+.sugg button{margin-top:8px;border:1.5px solid var(--ok);background:transparent;color:var(--ok);border-radius:8px;padding:6px 12px;font:600 14px Barlow,sans-serif;cursor:pointer}
+.q{margin-top:14px;font-weight:600}
+.ghost.sel{border-color:var(--blue);color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
 .hidden{display:none}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 </style>
@@ -177,7 +183,7 @@ var FINISH = [
 
 /* ===================== END OF EDITABLE SECTION ===================== */
 
-var S={w:Object.keys(WORKOUTS)[0],i:0,set:1,ph:'ready',end:0,tick:null,started:null,done:{},wts:{},times:{},saved:false},steps=[],ctx=null,view='plan';
+var S={w:Object.keys(WORKOUTS)[0],i:0,set:1,ph:'ready',end:0,tick:null,started:null,done:{},wts:{},times:{},top:{},saved:false},steps=[],ctx=null,view='plan';
 
 /* ---------- storage helpers ---------- */
 function ld(k){try{return localStorage.getItem('gym:'+k)||''}catch(e){return ''}}
@@ -199,7 +205,7 @@ function putLog(l){l.sort(function(a,b){return a.date-b.date});sv('log',JSON.str
 function getDel(){try{return JSON.parse(ld('deleted')||'[]')}catch(e){return []}}
 function lastFor(name,field){
   var l=getLog();field=field||'weight';
-  for(var i=l.length-1;i>=0;i--){var it=l[i].items||[];for(var j=0;j<it.length;j++){if(it[j].name===name&&it[j][field]&&it[j].sets)return {v:it[j][field],date:l[i].date}}}
+  for(var i=l.length-1;i>=0;i--){var it=l[i].items||[];for(var j=0;j<it.length;j++){if(it[j].name===name&&it[j][field]&&it[j].sets)return {v:it[j][field],date:l[i].date,it:it[j]}}}
   return null;
 }
 function bestFor(name,field){
@@ -294,13 +300,13 @@ function build(){
   function tag(list,g){list.forEach(function(x){var o={};for(var k in x)o[k]=x[k];o.g=g;steps.push(o)})}
   steps=[];tag(WARMUP,'Warm-up');tag(WORKOUTS[S.w],'Workout '+S.w);tag(FINISH,'Finish');
 }
-function saveSession(){sv('session',JSON.stringify({w:S.w,i:S.i,set:S.set,started:S.started,done:S.done,wts:S.wts,times:S.times,saved:S.saved}))}
+function saveSession(){sv('session',JSON.stringify({w:S.w,i:S.i,set:S.set,started:S.started,done:S.done,wts:S.wts,times:S.times,top:S.top,saved:S.saved}))}
 function loadSession(){
   try{var o=JSON.parse(ld('session')||'null');
-    if(o&&o.started&&WORKOUTS[o.w]&&Date.now()-o.started<5*3600*1000){S.w=o.w;S.i=o.i;S.set=o.set||1;S.started=o.started;S.done=o.done||{};S.wts=o.wts||{};S.times=o.times||{};S.saved=!!o.saved}
+    if(o&&o.started&&WORKOUTS[o.w]&&Date.now()-o.started<5*3600*1000){S.w=o.w;S.i=o.i;S.set=o.set||1;S.started=o.started;S.done=o.done||{};S.wts=o.wts||{};S.times=o.times||{};S.top=o.top||{};S.saved=!!o.saved}
   }catch(e){}
 }
-function fresh(){stop();S.i=0;S.set=1;S.ph='ready';S.started=null;S.done={};S.wts={};S.times={};S.saved=false;rm('session')}
+function fresh(){stop();S.i=0;S.set=1;S.ph='ready';S.started=null;S.done={};S.wts={};S.times={};S.top={};S.saved=false;rm('session')}
 
 function stop(){clearInterval(S.tick);S.tick=null}
 function audio(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume()}catch(e){}}
@@ -338,6 +344,9 @@ function skipRest(){stop();S.set++;S.ph='ready';render()}
 function plus(){S.end+=15000}
 function setW(v){if(!S.started)S.started=Date.now();S.wts[steps[S.i].name]=v;saveSession()}
 function setT(v){if(!S.started)S.started=Date.now();S.times[steps[S.i].name]=v;saveSession()}
+function bump(w){var n=num(w);if(n==null)return null;var inc=/kg/i.test(w)?2.5:5;return String(w).replace(/(\d+(?:\.\d+)?)/,String(r1(n+inc)))}
+function useW(v){S.wts[steps[S.i].name]=v;if(!S.started)S.started=Date.now();saveSession();render()}
+function setTop(v){S.top[steps[S.i].name]=v;saveSession();render()}
 function curW(name){if(S.wts[name]!=null)return S.wts[name];var l=lastFor(name);return l?l.v:''}
 function curT(st){var v=S.times[st.name];if(v==null){var l=lastFor(st.name,'time');v=l?l.v:st.hold}v=parseInt(v,10);return v>0?v:st.hold}
 
@@ -366,7 +375,8 @@ function render(){
     }else{
       if(st.sets>1)h+='<span class="setpill">Set '+S.set+' of '+st.sets+'</span><br>';
       h+='<div class="target">'+(st.sets>1?st.sets+' × ':'')+esc(st.reps)+'</div>';
-      if(st.start)h+='<div class="start">Start: '+esc(st.start)+'</div>';
+      var lw=(st.start&&!st.hold)?lastFor(st.name):null;
+      if(st.start&&!lw)h+='<div class="start">Start: '+esc(st.start)+'</div>';
       h+='<a class="how" href="'+esc(howUrl(st))+'" target="_blank" rel="noopener">▶ How to do it</a>';
       if(st.hold){
         h+='<div class="clock" id="clk">'+fmt(S.ph==='work'?Math.max(0,Math.ceil((S.end-Date.now())/1000)):curT(st))+'</div>';
@@ -377,14 +387,26 @@ function render(){
         }
       }
       if(st.start&&!st.hold){
-        var l=lastFor(st.name),b=bestFor(st.name);
+        var b=bestFor(st.name);
+        if(lw&&S.ph!=='done'){
+          var nx=bump(lw.v),fullSets=lw.it.sets>=lw.it.of,cur=curW(st.name),sm='<span class="sm">Last time was '+esc(shortDate(lw.date))+(b?' · Best: '+esc(b.v):'')+'</span>';
+          var btn=nx?(cur===nx?'<button disabled>Using '+esc(nx)+' ✓</button>':'<button onclick="useW(\''+esc(nx).replace(/'/g,'&#39;')+'\')">Use '+esc(nx)+'</button>'):'';
+          if(lw.it.top===true&&fullSets&&nx)h+='<div class="sugg up">Last time you hit every rep at <b>'+esc(lw.v)+'</b>. Try <b>'+esc(nx)+'</b> today.'+sm+btn+'</div>';
+          else if(lw.it.top===false||!fullSets)h+='<div class="sugg">Last time: <b>'+esc(lw.v)+'</b>. Stay here until you hit every rep on every set.'+sm+'</div>';
+          else h+='<div class="sugg">Last time: <b>'+esc(lw.v)+'</b>.'+(nx?' Hit every rep? Try <b>'+esc(nx)+'</b>.':'')+sm+btn+'</div>';
+        }
         h+='<label>Weight used today<input id="wt" value="'+esc(curW(st.name))+'" placeholder="e.g. 20 lb each hand" oninput="setW(this.value)"></label>';
-        if(l)h+='<div class="last">Last time: '+esc(l.v)+' on '+shortDate(l.date)+(b?' · Best: '+esc(b.v):'')+'</div>';
+        if(S.ph==='done'){
+          var tp=S.top[st.name];
+          h+='<div class="q">Hit the top of the rep range on every set?</div><div class="btns">'
+            +'<button class="ghost'+(tp===true?' sel':'')+'" onclick="setTop(true)">Yes, go up next time</button>'
+            +'<button class="ghost'+(tp===false?' sel':'')+'" onclick="setTop(false)">Not yet</button></div>';
+        }
       }
       if(S.ph==='done')h+='<button class="big ok" onclick="act()">Next exercise</button>';
       else if(S.ph==='work')h+='<div class="lbl">Hold steady</div>';
       else h+='<button class="big" onclick="act()">'+(st.hold?'Start hold':((st.sets||1)===1?'Done':'Set done'))+'</button>';
-      if(st.start)h+='<div class="tip">Stop when you could do 2 or 3 more reps. Hit the top of the rep range on every set? Go up one small step next time.</div>';
+      if(st.start&&!(S.ph==='done'&&!st.hold))h+='<div class="tip">Stop when you could do 2 or 3 more reps. Hit the top of the rep range on every set? Go up one small step next time.</div>';
     }
   }
   m.innerHTML=h+'</div>';
@@ -395,13 +417,15 @@ function sessionItems(){
   steps.forEach(function(st,i){
     if(st.g.indexOf('Workout')!==0)return;
     var done=S.done[i]||0;
-    out.push({name:st.name,weight:st.start&&!st.hold?curW(st.name):'',time:st.hold&&done?String(curT(st)):'',sets:done,of:st.sets||1});
+    var it={name:st.name,weight:st.start&&!st.hold?curW(st.name):'',time:st.hold&&done?String(curT(st)):'',sets:done,of:st.sets||1};
+    if(done&&S.top[st.name]!=null)it.top=S.top[st.name];
+    out.push(it);
   });
   return out;
 }
 function itemText(it){
   if(!it.sets)return 'skipped';
-  var a=[];if(it.weight)a.push(it.weight);if(it.time)a.push(it.time+' sec');a.push(it.sets+'/'+it.of+' sets');return a.join(', ');
+  var a=[];if(it.weight)a.push(it.weight);if(it.time)a.push(it.time+' sec');a.push(it.sets+'/'+it.of+' sets');if(it.top===true)a.push('all reps');return a.join(', ');
 }
 function itemLine(it){return '<li><span>'+esc(it.name)+'</span><span class="w'+(it.sets?'':' skip')+'">'+esc(itemText(it))+'</span></li>'}
 function doneCard(){
@@ -564,10 +588,10 @@ function del(id,b){
 /* ---------- copy, download and import ---------- */
 function csvText(list){
   function q(v){v=String(v==null?'':v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
-  var rows=[['Date','Start time','Workout','Minutes','Exercise','Weight','Hold (sec)','Sets done','Sets planned','Notes','Started (ISO)']];
+  var rows=[['Date','Start time','Workout','Minutes','Exercise','Weight','Hold (sec)','Sets done','Sets planned','Hit all reps','Notes','Started (ISO)']];
   list.forEach(function(e){var d=new Date(e.date),iso=d.toISOString();
     (e.items&&e.items.length?e.items:[{name:''}]).forEach(function(it){
-      rows.push([d.toLocaleDateString(),d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}),e.w,e.mins,it.name,it.weight,it.time,it.sets,it.of,e.notes,iso])})});
+      rows.push([d.toLocaleDateString(),d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}),e.w,e.mins,it.name,it.weight,it.time,it.sets,it.of,it.top===true?'yes':it.top===false?'no':'',e.notes,iso])})});
   return rows.map(function(r){return r.map(q).join(',')}).join('\n');
 }
 function exportCsv(){
@@ -609,7 +633,7 @@ function importCsv(text){
   if(rows.length<2)throw new Error('Nothing to import. Make sure you pasted or picked a log from this app.');
   var head=rows[0].map(function(x){return x.trim().toLowerCase()});
   function col(n){return head.indexOf(n.toLowerCase())}
-  var C={date:col('Date'),time:col('Start time'),w:col('Workout'),mins:col('Minutes'),name:col('Exercise'),weight:col('Weight'),hold:col('Hold (sec)'),sets:col('Sets done'),of:col('Sets planned'),notes:col('Notes'),iso:col('Started (ISO)')};
+  var C={date:col('Date'),time:col('Start time'),w:col('Workout'),mins:col('Minutes'),name:col('Exercise'),weight:col('Weight'),hold:col('Hold (sec)'),sets:col('Sets done'),of:col('Sets planned'),top:col('Hit all reps'),notes:col('Notes'),iso:col('Started (ISO)')};
   if(C.name<0||C.w<0||(C.iso<0&&C.date<0))throw new Error('That does not look like a gym log from this app.');
   function g(r,k){return C[k]>=0&&r[C[k]]!=null?r[C[k]].trim():''}
   var groups={},order=[];
@@ -618,7 +642,7 @@ function importCsv(text){
     if(isNaN(t))return;
     var key=t+'-'+g(r,'w');
     if(!groups[key]){var mins=parseInt(g(r,'mins'),10)||0;groups[key]={id:key,date:t,end:t+mins*60000,w:g(r,'w'),mins:mins,notes:g(r,'notes'),items:[]};order.push(key)}
-    if(g(r,'name'))groups[key].items.push({name:g(r,'name'),weight:g(r,'weight'),time:g(r,'hold'),sets:parseInt(g(r,'sets'),10)||0,of:parseInt(g(r,'of'),10)||0});
+    if(g(r,'name')){var ni={name:g(r,'name'),weight:g(r,'weight'),time:g(r,'hold'),sets:parseInt(g(r,'sets'),10)||0,of:parseInt(g(r,'of'),10)||0},tv=g(r,'top').toLowerCase();if(tv==='yes')ni.top=true;else if(tv==='no')ni.top=false;groups[key].items.push(ni)}
   });
   var log=getLog(),dels=getDel(),added=0,skipped=0;
   order.forEach(function(k){
