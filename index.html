@@ -208,6 +208,73 @@ function bestFor(name,field){
   return best;
 }
 
+/* ---------- exercise library (the "Choose an exercise" list) ----------
+   Add your own favorites here using the same fields as above, plus
+   cat: the group it shows under in the list. */
+var D15='15 lb each hand',D10='10 lb each hand';
+var LIBRARY=[
+  {cat:'Legs and glutes',name:'Leg press machine',sets:3,reps:'10–12',start:M},
+  {cat:'Legs and glutes',name:'Goblet squat',sets:3,reps:'10',start:'one 15 lb dumbbell, lower for 3 sec'},
+  {cat:'Legs and glutes',name:'Dumbbell Romanian deadlift',sets:3,reps:'10',start:'15 lb each hand, lower for 3 sec'},
+  {cat:'Legs and glutes',name:'Leg curl machine',sets:2,reps:'12',start:M},
+  {cat:'Legs and glutes',name:'Leg extension machine',sets:2,reps:'12',start:M},
+  {cat:'Legs and glutes',name:'Dumbbell walking lunges',sets:2,reps:'10 each leg',start:D15},
+  {cat:'Legs and glutes',name:'Dumbbell step-ups',sets:2,reps:'10 each leg',start:D15},
+  {cat:'Legs and glutes',name:'Dumbbell Bulgarian split squat',sets:2,reps:'8–10 each leg',start:'bodyweight first, then 10 lb each hand'},
+  {cat:'Legs and glutes',name:'Dumbbell hip thrust',sets:3,reps:'10–12',start:'one 25 lb dumbbell on your hips'},
+  {cat:'Legs and glutes',name:'Glute bridge',sets:3,reps:'12'},
+  {cat:'Legs and glutes',name:'Hip abduction machine',sets:2,reps:'15',start:M},
+  {cat:'Legs and glutes',name:'Calf raise machine',sets:2,reps:'15',start:M},
+  {cat:'Chest',name:'Chest press machine',sets:3,reps:'10–12',start:M},
+  {cat:'Chest',name:'Incline dumbbell press',sets:3,reps:'10',start:'15 lb each hand (flat bench is fine)'},
+  {cat:'Chest',name:'Flat dumbbell bench press',sets:3,reps:'10',start:D15},
+  {cat:'Chest',name:'Pec deck machine',sets:2,reps:'12',start:M},
+  {cat:'Chest',name:'Cable chest fly',sets:2,reps:'12',start:M},
+  {cat:'Chest',name:'Push-ups',sets:3,reps:'8–12 (knees or incline is fine)'},
+  {cat:'Back',name:'Lat pulldown',sets:3,reps:'10–12',start:M},
+  {cat:'Back',name:'One-arm dumbbell row',sets:3,reps:'10–12 each side',start:'15 lb'},
+  {cat:'Back',name:'Seated cable row',sets:3,reps:'10–12',start:M},
+  {cat:'Back',name:'Machine row',sets:3,reps:'10–12',start:M},
+  {cat:'Back',name:'Chest-supported dumbbell row',sets:3,reps:'10',start:D15},
+  {cat:'Back',name:'Assisted pull-up machine',sets:3,reps:'8–10',start:'enough assist to get 8–10 reps'},
+  {cat:'Back',name:'Face pulls',sets:2,reps:'15',start:M},
+  {cat:'Back',name:'Back extension',sets:2,reps:'12'},
+  {cat:'Shoulders',name:'Seated dumbbell shoulder press',sets:2,reps:'10–12',start:D15},
+  {cat:'Shoulders',name:'Shoulder press machine',sets:3,reps:'10–12',start:M},
+  {cat:'Shoulders',name:'Dumbbell lateral raise',sets:2,reps:'12',start:D10},
+  {cat:'Shoulders',name:'Dumbbell front raise',sets:2,reps:'12',start:D10},
+  {cat:'Shoulders',name:'Rear delt fly machine',sets:2,reps:'12–15',start:M},
+  {cat:'Arms',name:'Dumbbell curls',sets:2,reps:'12',start:'15 lb'},
+  {cat:'Arms',name:'Hammer curls',sets:2,reps:'12',start:D15},
+  {cat:'Arms',name:'Cable biceps curl',sets:2,reps:'12',start:M},
+  {cat:'Arms',name:'Triceps pushdowns',sets:2,reps:'12',start:M},
+  {cat:'Arms',name:'Overhead dumbbell triceps extension',sets:2,reps:'12',start:'one 15 lb dumbbell'},
+  {cat:'Arms',name:'Bench dips',sets:2,reps:'10–12'},
+  {cat:'Core',name:'Plank',sets:3,reps:'Hold 30 sec',hold:30},
+  {cat:'Core',name:'Side plank',sets:2,reps:'Hold 20 sec',hold:20},
+  {cat:'Core',name:'Dead bug',sets:2,reps:'10 each side'},
+  {cat:'Core',name:'Bird dog',sets:2,reps:'10 each side'},
+  {cat:'Core',name:'Bicycle crunches',sets:2,reps:'20 total'},
+  {cat:'Core',name:'Hanging knee raise',sets:2,reps:'10'},
+  {cat:'Core',name:'Cable Pallof press',sets:2,reps:'10 each side',start:M},
+  {cat:'Core',name:'Russian twist',sets:2,reps:'20 total',start:'bodyweight first, then a 10 lb dumbbell'},
+  {cat:'Warm-up',name:'Easy cardio',timer:300,note:'Bike or treadmill, easy pace',search:'5 minute warm up before weight training'},
+  {cat:'Warm-up',name:'Bodyweight squats',sets:1,reps:'10'},
+  {cat:'Warm-up',name:'Arm circles',sets:1,reps:'10 each way'},
+  {cat:'Warm-up',name:'Walking lunges',sets:1,reps:'10'},
+  {cat:'Warm-up',name:'Jumping jacks',sets:1,reps:'30'},
+  {cat:'Warm-up',name:'Band pull-aparts',sets:1,reps:'15'},
+  {cat:'Cardio',name:'Rowing machine',timer:600,note:'Steady pace, push with your legs first'},
+  {cat:'Cardio',name:'Incline treadmill walk',timer:600,note:'Incline 6 to 10, at a pace where you can still talk'},
+  {cat:'Cardio',name:'Stationary bike',timer:600,note:'Steady, moderate pace'},
+  {cat:'Cardio',name:'Elliptical',timer:600,note:'Steady, moderate pace'},
+  {cat:'Cardio',name:'Bike intervals',timer:600,note:'30 sec hard, 90 sec easy, repeat'},
+  {cat:'Stretch and recovery',name:'Stretch',timer:180,note:'A few minutes of stretching',search:'full body stretch after workout'},
+  {cat:'Stretch and recovery',name:'Foam rolling',timer:300,note:'Legs, back and glutes, slow passes'},
+  {cat:'Stretch and recovery',name:'Hip flexor stretch',timer:120,note:'1 min each side'},
+  {cat:'Stretch and recovery',name:'Hamstring stretch',timer:120,note:'1 min each side'}
+];
+
 /* ---------- plan (editable in the app, synced) ---------- */
 var DEFAULT_PLAN=JSON.stringify({warmup:WARMUP,workouts:WORKOUTS,finish:FINISH});
 function localPlan(){try{var p=JSON.parse(ld('plan')||'null');if(p&&p.workouts&&Object.keys(p.workouts).length)return p}catch(e){}return null}
@@ -713,7 +780,13 @@ function resetPlan(b){
   if(!armed(b,'Tap again to reset'))return;
   var p=JSON.parse(DEFAULT_PLAN);savePlan(p);ED.sec=null;ED.form=null;renderEdit();
 }
-function edOpen(i){ED.form={idx:i,type:null,draft:null};renderEdit();window.scrollTo(0,0);var n=document.getElementById('f_name');if(n&&i<0)n.focus()}
+function edOpen(i){ED.form={idx:i,type:null,draft:null,lib:null};renderEdit();window.scrollTo(0,0);var n=document.getElementById('f_name');if(n&&i<0)n.focus()}
+function edPick(v){
+  if(v===''){ED.form.lib=null;ED.form.draft=null;ED.form.type=null;renderEdit();return}
+  var x=LIBRARY[+v];ED.form.lib=+v;ED.form.type=exType(x);
+  ED.form.draft={name:x.name,sets:x.sets||3,reps:x.hold?'10–12':(x.reps||'10'),start:x.start||'',hold:x.hold||30,mins:x.timer?Math.round(x.timer/6)/10:5,note:x.note||'',video:x.video||''};
+  renderEdit();
+}
 function readForm(){
   function v(id){var e=document.getElementById(id);return e?e.value.trim():undefined}
   return {name:v('f_name'),sets:v('f_sets'),reps:v('f_reps'),start:v('f_start'),hold:v('f_hold'),mins:v('f_mins'),note:v('f_note'),video:v('f_video')};
@@ -725,8 +798,17 @@ function formCard(arr){
   var d=ED.form.draft||{name:x.name||'',sets:x.sets||3,reps:x.reps&&exType(x)!=='hold'?x.reps:'10–12',start:x.start||'',hold:x.hold||30,mins:x.timer?Math.round(x.timer/6)/10:5,note:x.note||'',video:x.video||''};
   function f(id,label,val,extra){return '<label>'+label+'<input id="'+id+'" value="'+esc(val==null?'':val)+'" '+(extra||'')+'></label>'}
   var types=[['weights','Weights (log the weight used)'],['reps','Bodyweight or reps only'],['hold','Timed hold, like a plank'],['timer','Timer, like cardio or stretching']];
-  var h='<div class="card"><h3>'+(i>=0?'Edit exercise':'Add exercise to '+esc(secLabel(ED.sec)))+'</h3>'
-    +f('f_name','Name',d.name,'placeholder="e.g. Cable row" autocapitalize="words"')
+  var h='<div class="card"><h3>'+(i>=0?'Edit exercise':'Add exercise to '+esc(secLabel(ED.sec)))+'</h3>';
+  if(i<0){
+    var have={};arr.forEach(function(x){have[x.name]=1});
+    var cats=[];LIBRARY.forEach(function(x){if(cats.indexOf(x.cat)<0)cats.push(x.cat)});
+    h+='<label>Choose an exercise<select id="f_lib" onchange="edPick(this.value)"><option value="">Type my own (custom)</option>'
+      +cats.map(function(c){return '<optgroup label="'+esc(c)+'">'+LIBRARY.map(function(x,k){return x.cat!==c?'':'<option value="'+k+'"'+(ED.form.lib===k?' selected':'')+'>'+esc(x.name)+(have[x.name]?' ✓ already here':'')+'</option>'}).join('')+'</optgroup>'}).join('')
+      +'</select></label>';
+    if(ED.form.lib!=null)h+='<div class="meta" style="margin-top:6px">Filled in for you. Change anything below, then tap Add exercise.</div>'
+      +'<a class="how" href="'+esc(howUrl(LIBRARY[ED.form.lib]))+'" target="_blank" rel="noopener">▶ Preview how to do it</a>';
+  }
+  h+=f('f_name','Name',d.name,'placeholder="e.g. Cable row" autocapitalize="words"')
     +'<label>Type<select id="f_type" onchange="edType(this.value)">'+types.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===t?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>';
   if(t==='weights'||t==='reps')h+='<div class="two">'+f('f_sets','Sets',d.sets,'type="number" inputmode="numeric" min="1"')+f('f_reps','Reps',d.reps,'placeholder="e.g. 10–12"')+'</div>';
   if(t==='weights')h+=f('f_start','Starting weight or note',d.start,'placeholder="e.g. 15 lb each hand"');
@@ -749,6 +831,7 @@ function edSave(){
   else{o.timer=Math.max(30,Math.round((parseFloat(d.mins)||5)*60));if(d.note)o.note=d.note}
   if(d.video){if(!/^https?:\/\//i.test(d.video)){m.textContent='The video link should start with https://';return}o.video=d.video}
   if(old&&old.search&&old.name===o.name)o.search=old.search;
+  if(ED.form.lib!=null){var lx=LIBRARY[ED.form.lib];if(lx.search&&lx.name===o.name)o.search=lx.search}
   if(i>=0)a[i]=o;else a.push(o);
   savePlan(p);ED.form=null;renderEdit();
 }
